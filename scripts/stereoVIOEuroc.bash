@@ -35,7 +35,8 @@ VOCABULARY_PATH="../vocabulary"
 OUTPUT_PATH="../output_logs"
 ###################################################################
 
-# Parse Options.
+# Parse launcher options. Preserve everything after -- for gflags.
+extra_flags=()
 if [ $# -eq 0 ]; then
   # If there is no options tell user what are the values we are using.
   echo "Using dataset at path: $DATASET_PATH"
@@ -57,7 +58,8 @@ else
       -log) LOG_OUTPUT=1
            echo "Logging output!";;
       --)
-          shift # The double dash which separates options from parameters
+          shift
+          extra_flags=("$@")
           break
           ;; # Exit the loop using break command
       *) echo "Option $1 not recognized" ;;
@@ -107,7 +109,8 @@ $BUILD_PATH/stereoVIOEuroc \
   --log_euroc_gt_data="$LOG_OUTPUT" \
   --save_frontend_images=1 \
   --visualize_frontend_images=1 \
-  --output_path="$OUTPUT_PATH"
+  --output_path="$OUTPUT_PATH" \
+  "${extra_flags[@]}"
 
 # If in debug mode, you can run gdb to trace problems.
 #export PARAMS_PATH=../params/Euroc
